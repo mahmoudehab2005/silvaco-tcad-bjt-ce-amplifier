@@ -1,0 +1,1 @@
+# silvaco-tcad-bjt-ce-amplifier
