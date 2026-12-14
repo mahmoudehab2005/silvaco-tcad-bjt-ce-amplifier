@@ -1,0 +1,59 @@
+# =====================================================================
+#  BONUS PART E1 : a long-channel n-MOSFET (L = 1 um)
+#  Same idea as Lab 8, but long-channel on purpose so that the
+#  square-law model from Lecture 7 actually applies to it.
+#
+#  Comments go on their own line - see the note in Part A.
+# =====================================================================
+
+go atlas
+
+mesh space.mult=1.0
+x.mesh loc=0.0  spac=0.15
+x.mesh loc=0.8  spac=0.05
+# source end of the channel
+x.mesh loc=1.0  spac=0.03
+# drain end of the channel
+x.mesh loc=2.0  spac=0.03
+x.mesh loc=2.2  spac=0.05
+x.mesh loc=3.0  spac=0.15
+
+# top of the gate oxide
+y.mesh loc=-0.02 spac=0.005
+# silicon surface - the channel lives here, so mesh it finely
+y.mesh loc=0.0   spac=0.002
+y.mesh loc=0.05  spac=0.010
+y.mesh loc=0.30  spac=0.050
+y.mesh loc=2.0   spac=0.300
+
+region num=1 silicon y.min=0.0   y.max=2.0
+# 20 nm gate oxide
+region num=2 oxide   y.min=-0.02 y.max=0.0
+
+electrode num=1 name=gate      x.min=0.9 x.max=2.1 top
+electrode num=2 name=source    x.min=0.0 x.max=0.5 y.min=-0.02 y.max=0.0
+electrode num=3 name=drain     x.min=2.5 x.max=3.0 y.min=-0.02 y.max=0.0
+electrode num=4 name=substrate bottom
+
+doping uniform conc=1.0e17 p.type
+doping uniform conc=1.0e20 n.type x.left=0.0 x.right=1.0 y.top=0.0 y.bottom=0.2
+doping uniform conc=1.0e20 n.type x.left=2.0 x.right=3.0 y.top=0.0 y.bottom=0.2
+
+contact name=gate n.poly
+
+models cvt srh print
+method newton trap
+
+solve init
+output con.band val.band band.param
+save outf=nmos_eq.str
+
+# ---- Id vs Vg at a small Vds: extrapolate the straight part to get Vt
+solve vdrain=0.1
+log outf=nmos_idvg.log
+solve vgate=0.0 vstep=0.1 vfinal=3.0 name=gate
+log off
+
+tonyplot nmos_idvg.log
+
+quit

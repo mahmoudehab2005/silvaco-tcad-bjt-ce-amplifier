@@ -1,0 +1,81 @@
+# =====================================================================
+#  Semiconductors (ELCT B402) - Silvaco Project
+#  PART A : build the npn transistor
+# ---------------------------------------------------------------------
+#  THIS DECK IS INCOMPLETE ON PURPOSE.
+#  Build the structure from the specification in the project
+#  description.  Everything from "physics" downwards is already
+#  correct - do not change it.
+#
+#  The file this deck saves, npn_eq.str, is the device that Parts B, C
+#  and D all read.  If this part is wrong, everything after it is wrong,
+#  so check your structure plot before moving on.
+# ---------------------------------------------------------------------
+#  Windows (DeckBuild + Atlas) : leave "go atlas" as it is, plot with
+#                                tonyplot
+#  Linux  (Victory Device)     : change "go atlas" to "go victorydevice"
+#                                and tonyplot to victoryvisual
+# ---------------------------------------------------------------------
+#  A "#" comment must sit on its OWN line.  Atlas does not accept a
+#  comment at the end of a line that also contains a command - it stops
+#  with "Invalid parameter specification".
+# ---------------------------------------------------------------------
+#  Syntax reminders - the values are deliberately left out:
+#
+#     x.mesh loc=<um> spac=<um>
+#     y.mesh loc=<um> spac=<um>
+#     region num=1 silicon
+#     elec num=<n> name=<name> left  length=<um>
+#     elec num=<n> name=<name> right length=<um>
+#     elec num=<n> name=<name> substrate
+#     doping uniform conc=<cm-3> n.type
+#     doping uniform conc=<cm-3> p.type y.top=<um> y.bottom=<um>
+#     doping uniform conc=<cm-3> n.type y.top=<um> y.bottom=<um> \
+#                                       x.left=<um> x.right=<um>
+# =====================================================================
+
+go atlas
+
+# --------------------------------------------------------------- mesh
+#  Spacing must be fine at the surface and at BOTH junctions, and may be
+#  coarse deep in the collector.  Do not forget to put a mesh line at
+#  the emitter edge in x.
+mesh space.mult=1.0
+
+# >>> COMPLETE: the x.mesh lines <<<
+
+
+# >>> COMPLETE: the y.mesh lines <<<
+
+
+# ------------------------------------------------------------- region
+# >>> COMPLETE: one silicon region covering the whole structure <<<
+
+
+# ---------------------------------------------------------- electrodes
+#  Name them exactly  emitter,  base  and  collector.  The later decks
+#  refer to them by these names and will fail if you rename them.
+# >>> COMPLETE: the three electrodes <<<
+
+
+# ------------------------------------------------------------- doping
+#  Doping statements ADD UP.  A later statement does not erase an
+#  earlier one, so the n+ emitter is laid on top of the p base and
+#  overwhelms it.  Start from the background and work outwards.
+# >>> COMPLETE: the four doping statements <<<
+
+
+# ====================== do not change anything below ==================
+
+# ------------------------------------------------------------ physics
+models bipolar print
+method newton autonr trap
+
+# OUTPUT must come BEFORE the SAVE or the band entries are not written
+output con.band val.band band.param
+solve init
+save outf=npn_eq.str
+
+tonyplot npn_eq.str
+
+quit

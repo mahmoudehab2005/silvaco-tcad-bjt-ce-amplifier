@@ -1,0 +1,74 @@
+# =====================================================================
+#  THIS DECK IS USED IN PART B, NOT PART C.
+#  The "partC" in the filename is a leftover - ignore it.  It covers
+#  Part B deliverables 5 and 6.  (The Part C deck is the other one,
+#  partC_basewidth.in.)
+# ---------------------------------------------------------------------
+#  Output characteristics  Ic vs Vce  at four fixed base currents
+#  ->  the Early voltage V_A and the output resistance r_o.
+#
+#  Reads the structure you built in Part A.  Run Part A first.
+# ---------------------------------------------------------------------
+#  TWO TRAPS, both already handled below:
+#
+#  1. You CANNOT switch the base to a current boundary while the
+#     transistor is off.  Ramp the base with a VOLTAGE first (to about
+#     0.7 V) and only then say  contact name=base current.  If you
+#     switch at equilibrium the solver returns Ib = 1e-18 A, every
+#     curve comes out flat and identical, and nothing warns you.
+#
+#  2. After sweeping Vce to 5 V the solution is nowhere near the start
+#     of the next curve.  Save a structure at each Ib and LOAD it back
+#     before each sweep.
+# =====================================================================
+
+go atlas
+
+mesh inf=npn_eq.str
+
+models bipolar print
+method newton autonr trap
+
+solve init
+
+# ---- trap 1: ramp the base into conduction on a VOLTAGE boundary ----
+solve vbase=0.025
+solve vbase=0.05
+solve vbase=0.1 vstep=0.1 vfinal=0.7 name=base
+
+# ---- only now switch the base to a CURRENT boundary ----
+contact name=base current
+
+solve ibase=1.0e-7
+save outf=ib1.str master
+solve ibase=2.0e-7
+save outf=ib2.str master
+solve ibase=3.0e-7
+save outf=ib3.str master
+solve ibase=4.0e-7
+save outf=ib4.str master
+
+# ---- trap 2: reload the right starting point before every sweep ----
+load inf=ib1.str master
+log outf=out1.log
+solve vcollector=0.0 vstep=0.25 vfinal=5.0 name=collector
+log off
+
+load inf=ib2.str master
+log outf=out2.log
+solve vcollector=0.0 vstep=0.25 vfinal=5.0 name=collector
+log off
+
+load inf=ib3.str master
+log outf=out3.log
+solve vcollector=0.0 vstep=0.25 vfinal=5.0 name=collector
+log off
+
+load inf=ib4.str master
+log outf=out4.log
+solve vcollector=0.0 vstep=0.25 vfinal=5.0 name=collector
+log off
+
+tonyplot out1.log -overlay out2.log out3.log out4.log
+
+quit

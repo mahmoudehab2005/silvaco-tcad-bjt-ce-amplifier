@@ -1,0 +1,48 @@
+# =====================================================================
+#  PART B1 : Gummel plot  ->  beta  and  gm
+#
+#  This deck does NOT rebuild the transistor.  It reads the structure
+#  you built and saved in Part A, so run Part A first and keep
+#  npn_eq.str in the same folder.  That also means your team's base
+#  depth only has to be entered once, in Part A.
+#
+#  Emitter grounded, collector held at 2 V, sweep the base.  This is
+#  the measurement that turns your DEVICE into the NUMBER (beta) that
+#  Lecture 4 and Lecture 6 simply hand you.
+# =====================================================================
+
+go atlas
+
+mesh inf=npn_eq.str
+
+models bipolar print
+method newton autonr trap
+
+solve init
+
+# put the collector at 2 V in steps, THEN sweep the base
+solve vcollector=0.5
+solve vcollector=1.0
+solve vcollector=2.0
+
+log outf=gummel.log
+solve vbase=0.05 vstep=0.05 vfinal=0.95 name=base
+log off
+
+# ---------------------------------------------------------------------
+#  In TonyPlot: put base voltage on x, and collector current AND base
+#  current on y, with the y axis set to LOG.  Two straight parallel
+#  lines = the ideal region.  beta is the gap between them.
+#
+#  For deliverable 4 you need dIc/dVbe at one bias point.  The 0.05 V
+#  steps above are far too coarse for a clean derivative - re-run with
+#  a fine sweep around your chosen bias point, for example
+#
+#     solve vbase=0.1 vstep=0.1 vfinal=0.70 name=base
+#     log outf=gm_fine.log
+#     solve vbase=0.7025 vstep=0.0025 vfinal=0.80 name=base
+#     log off
+# ---------------------------------------------------------------------
+tonyplot gummel.log
+
+quit

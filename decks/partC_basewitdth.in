@@ -1,0 +1,48 @@
+# =====================================================================
+#  PART C : WHERE the Early voltage comes from.
+#  Hold the base current fixed and save the device at two collector
+#  voltages.  Cut vertically through the middle of the emitter and
+#  measure how wide the NEUTRAL base is in each one.
+#
+#  This is the Lab 3 / Lab 4 skill (cutline, carrier concentration,
+#  band diagram) used to explain a Lecture 6 circuit parameter.
+#
+#  Reads the structure you built in Part A.  Run Part A first.
+# =====================================================================
+
+go atlas
+
+mesh inf=npn_eq.str
+
+models bipolar print
+method newton autonr trap
+
+solve init
+solve vbase=0.025
+solve vbase=0.05
+solve vbase=0.1 vstep=0.1 vfinal=0.7 name=base
+
+contact name=base current
+solve ibase=1.0e-7
+solve ibase=2.0e-7
+solve ibase=3.0e-7
+solve ibase=4.0e-7
+
+output con.band val.band band.param
+
+solve vcollector=0.5 vstep=0.25 vfinal=1.0 name=collector
+save outf=bw_vce1.str
+
+solve vcollector=1.25 vstep=0.25 vfinal=5.0 name=collector
+save outf=bw_vce5.str
+
+# ---------------------------------------------------------------------
+#  In TonyPlot: Tools -> Cutline, vertical, at about x = 0.5 um.
+#  Plot HOLE concentration against y on a LOG axis for both files.
+#  The neutral base is the plateau at p = 1e17.  Measure where it
+#  starts and where it ends in each file.  Only one of the two edges
+#  will have moved - that is the whole of Part C.
+# ---------------------------------------------------------------------
+tonyplot bw_vce1.str -overlay bw_vce5.str
+
+quit
