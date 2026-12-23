@@ -1,4 +1,6 @@
 *.str
 *.log
+*.dat
 *.out
-*~
+*.set
+*.bak
