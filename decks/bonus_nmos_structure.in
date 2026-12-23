@@ -1,12 +1,4 @@
-# =====================================================================
-#  BONUS PART E1 : a long-channel n-MOSFET (L = 1 um)
-#  Same idea as Lab 8, but long-channel on purpose so that the
-#  square-law model from Lecture 7 actually applies to it.
-#
-#  Comments go on their own line - see the note in Part A.
-# =====================================================================
-
-go atlas
+go victorydevice
 
 mesh space.mult=1.0
 x.mesh loc=0.0  spac=0.15
@@ -48,12 +40,23 @@ solve init
 output con.band val.band band.param
 save outf=nmos_eq.str
 
-# ---- Id vs Vg at a small Vds: extrapolate the straight part to get Vt
+# Id vs Vg at Vds = 0.1 V for Vt extraction
 solve vdrain=0.1
 log outf=nmos_idvg.log
 solve vgate=0.0 vstep=0.1 vfinal=3.0 name=gate
 log off
 
-tonyplot nmos_idvg.log
+# Id vs Vg at Vds = 2.5 V (saturation) to scale WIDTH for Id = 1 mA in E2
+solve init
+solve vdrain=0.5
+solve vdrain=1.0
+solve vdrain=2.0
+solve vdrain=2.5
+log outf=nmos_sat.log
+solve vgate=0.0 vstep=0.1 vfinal=2.5 name=gate
+log off
+
+victoryvisual nmos_idvg.log
+victoryvisual nmos_sat.log
 
 quit

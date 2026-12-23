@@ -34,7 +34,7 @@
 #                                       x.left=<um> x.right=<um>
 # =====================================================================
 
-go atlas
+go victorydevice
 
 # --------------------------------------------------------------- mesh
 #  Spacing must be fine at the surface and at BOTH junctions, and may be
@@ -43,19 +43,33 @@ go atlas
 mesh space.mult=1.0
 
 # >>> COMPLETE: the x.mesh lines <<<
+x.mesh loc=0 spac=0.2
+x.mesh loc=1.2 spac=0.1
+x.mesh loc=1.5 spac=0.05
+x.mesh loc=2 spac=0.2
+x.mesh loc=4 spac=0.3
 
 
 # >>> COMPLETE: the y.mesh lines <<<
+y.mesh loc=0 spac=0.02
+y.mesh loc=0.2 spac=0.01
+y.mesh loc=0.5 spac=0.01
+y.mesh loc=1 spac=0.1
+y.mesh loc=2.5 spac=0.2
+y.mesh loc=3 spac=0.1
 
 
 # ------------------------------------------------------------- region
 # >>> COMPLETE: one silicon region covering the whole structure <<<
-
+region num=1 silicon
 
 # ---------------------------------------------------------- electrodes
 #  Name them exactly  emitter,  base  and  collector.  The later decks
 #  refer to them by these names and will fail if you rename them.
 # >>> COMPLETE: the three electrodes <<<
+elec num=1 name=emitter left  length=1.2
+elec num=2 name=base right length=1.2
+elec num=3 name=collector substrate
 
 
 # ------------------------------------------------------------- doping
@@ -63,7 +77,11 @@ mesh space.mult=1.0
 #  earlier one, so the n+ emitter is laid on top of the p base and
 #  overwhelms it.  Start from the background and work outwards.
 # >>> COMPLETE: the four doping statements <<<
-
+doping uniform conc=1e16 n.type
+doping uniform conc=1e17 p.type y.top=0 y.bottom=0.5
+doping uniform conc=1e19 n.type y.top=0 y.bottom=0.2 x.left=0 x.right=1.5
+# buried n+
+doping uniform conc=5e18 n.type y.top=2.5 y.bottom=3
 
 # ====================== do not change anything below ==================
 
@@ -76,6 +94,6 @@ output con.band val.band band.param
 solve init
 save outf=npn_eq.str
 
-tonyplot npn_eq.str
+victoryvisual npn_eq.str
 
 quit

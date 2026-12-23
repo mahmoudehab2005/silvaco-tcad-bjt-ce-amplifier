@@ -1,38 +1,18 @@
-# =====================================================================
-#  BONUS PART E2 : common-source amplifier, same MixedMode idea as
-#  Part D but with the MOSFET.  Note the device line now needs FOUR
-#  terminals - the substrate is a real electrode and must be tied
-#  somewhere, here to ground along with the source.
-#
-#  Needs the structure file saved by E1: nmos_eq.str
-# =====================================================================
-
-go atlas
+go victorydevice
 .begin
 
 vdd   3 0 5.0
-vin   1 0 <<VGS>>
-rd    3 2 <<RD>>
-amos  1=gate 2=drain 0=source 0=substrate infile=nmos_eq.str width=<<WIDTH>>
+vin   1 0 1.5
+rd    3 2 2.5k
+amos  1=gate 2=drain 0=source 0=substrate infile=nmos_eq.str width=70.67
 
 .numeric vchange=0.1 imaxdc=80
 .options print
 .log outfile=cs_dc.log
-.dc vin <<VGS-0.2>> <<VGS+0.4>> 0.025
+.dc vin 0.8 2.4 0.025
 .end
 
 models device=amos reg=1 cvt srh
 method newton trap
 
 quit
-
-# =====================================================================
-#  The marks here are not for the gain figure on its own.  They are
-#  for deliverable E3: bias this MOSFET at the SAME drain current as
-#  your BJT, use the SAME load resistor, compare the two gains, and
-#  account for what you find.
-#
-#  Work out the transconductance of each device from its own current
-#  equation - both equations are given in the project description -
-#  and put the numbers from your own two simulations into them.
-# =====================================================================

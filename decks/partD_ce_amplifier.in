@@ -1,58 +1,34 @@
-# =====================================================================
-#  PART D : the amplifier itself.
-#  MixedMode puts your REAL simulated transistor - not a SPICE model,
-#  the actual meshed device you built in Part A - inside a circuit.
-#
-#  The ".begin ... .end" block is an ordinary SPICE netlist.  The one
-#  special line is the one starting with "a":  that IS your device.
-#     a<name>  <node>=<electrode> ...  infile=<your .str>  width=<um>
-#  "width" is the third dimension (into the page).  Your Part B
-#  currents were per micron; width scales them to a real transistor.
-#
-#  Needs the structure file saved by Part A: npn_eq.str
-# =====================================================================
+go victorydevice
 
-go atlas
+# Common-emitter amplifier netlist (VCC = 5.0 V, IC = 1.0 mA at VBE = 0.65 V)
 .begin
-
-* ---------------- fill these in from your own Part B numbers -----------
-* VBIAS : the Vbe that puts your Q point at mid-rail
-* RC    : chosen so that Ic * RC is about half of VCC
-* WIDTH : chosen so that Ic comes out around 1 mA
 vcc   3 0 5.0
-vin   1 0 <<VBIAS>>
-rc    3 2 <<RC>>
-abjt  1=base 2=collector 0=emitter infile=npn_eq.str width=<<WIDTH>>
-* -----------------------------------------------------------------------
+rc    3 2 2.5k
+abjt  1=base 2=collector 0=emitter infile=npn_eq.str width=1704.4
 
-.numeric vchange=0.1 imaxdc=80
+.numeric vchange=0.1 imaxdc=80 lte=1e-4 toltr=1e-5
 .options print
+
+# Select ONE run below (uncomment its 3 lines and the matching victoryvisual line)
+
+# Run 1: DC transfer characteristic
+vin   1 0 0.65
 .log outfile=ce_dc.log
+.dc vin 0.58 0.72 0.005
 
-* D2 : DC transfer characteristic.  The SLOPE at your Q point is the
-*      voltage gain.  Centre this sweep on your own VBIAS.
-.dc vin <<VBIAS-0.07>> <<VBIAS+0.07>> 0.005
+# Run 2: Small-signal transient (2 mV, 10 MHz)
+#vin   1 0 0.65 sin 0.65 0.002 10meg
+#.log outfile=ce_tran_2mv.log
+#.tran 1ns 200ns
 
+# Run 3: Large-signal transient (50 mV, 10 MHz)
+#vin   1 0 0.65 sin 0.65 0.05 10meg
+#.log outfile=ce_tran_50mv.log
+#.tran 1ns 200ns
 .end
 
+# Device models & solver
 models device=abjt reg=1 bipolar
 method newton trap
 
 quit
-
-# =====================================================================
-#  D3 : small-signal transient.  Replace the ".dc" line above with the
-#       two lines below (and give vin a sine), then re-run:
-#
-#     vin 1 0 <<VBIAS>> sin <<VBIAS>> 0.002 10meg
-#     .tran 1ns 200ns
-#
-#       2 mV amplitude at 10 MHz.  Measure Vout peak-to-peak and
-#       divide by 4 mV to get the gain.  It should agree with the
-#       slope you measured in D2.
-#
-#  D4 : now make the amplitude 0.05 instead of 0.002 and run again.
-#       The output will not be a sine any more.  Say which half of the
-#       waveform is flattened by CUT-OFF and which by SATURATION, and
-#       relate them to the two ends of your D2 transfer curve.
-# =====================================================================

@@ -11,7 +11,7 @@
 #  Lecture 4 and Lecture 6 simply hand you.
 # =====================================================================
 
-go atlas
+go victorydevice
 
 mesh inf=npn_eq.str
 
@@ -43,6 +43,14 @@ log off
 #     solve vbase=0.7025 vstep=0.0025 vfinal=0.80 name=base
 #     log off
 # ---------------------------------------------------------------------
-tonyplot gummel.log
+
+# ---- Fine sweep around 0.65 V for gm ----
+solve vbase=0.1 vstep=0.1 vfinal=0.60 name=base
+log outf=gm_fine.log
+solve vbase=0.6025 vstep=0.0025 vfinal=0.70 name=base
+log off
+
+victoryvisual gummel.log
+victoryvisual gm_fine.log
 
 quit

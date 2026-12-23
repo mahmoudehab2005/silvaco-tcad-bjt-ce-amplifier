@@ -22,7 +22,7 @@
 #     before each sweep.
 # =====================================================================
 
-go atlas
+go victorydevice
 
 mesh inf=npn_eq.str
 
@@ -69,6 +69,6 @@ log outf=out4.log
 solve vcollector=0.0 vstep=0.25 vfinal=5.0 name=collector
 log off
 
-tonyplot out1.log -overlay out2.log out3.log out4.log
+victoryvisual out1.log -overlay out2.log out3.log out4.log
 
 quit

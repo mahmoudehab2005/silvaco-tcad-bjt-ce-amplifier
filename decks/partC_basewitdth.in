@@ -10,7 +10,7 @@
 #  Reads the structure you built in Part A.  Run Part A first.
 # =====================================================================
 
-go atlas
+go victorydevice
 
 mesh inf=npn_eq.str
 
@@ -43,6 +43,6 @@ save outf=bw_vce5.str
 #  starts and where it ends in each file.  Only one of the two edges
 #  will have moved - that is the whole of Part C.
 # ---------------------------------------------------------------------
-tonyplot bw_vce1.str -overlay bw_vce5.str
+victoryvisual bw_vce1.str -overlay bw_vce5.str
 
 quit
